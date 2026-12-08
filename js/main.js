@@ -6,9 +6,9 @@
 
   // Checkout de Shopify por kit, manteniendo los UTMs de la URL
   var CHECKOUT = {
-    "1": "https://tienda.arplussuper.com/cart/68922594164957:1",
-    "2": "https://tienda.arplussuper.com/cart/68922594197725:1",
-    "3": "https://tienda.arplussuper.com/cart/68922594230493:1"
+    "1": "https://tienda.arplussuper.com/cart/68922594164957:1?locale=es",
+    "2": "https://tienda.arplussuper.com/cart/68922594197725:1?locale=es",
+    "3": "https://tienda.arplussuper.com/cart/68922594230493:1?locale=es"
   };
   var btn = document.getElementById("btn-comprar");
   function kitActual() {
