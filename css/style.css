@@ -162,3 +162,6 @@ td.hl{background:#EEF5FF}
   .kit__preco{font-size:21px}
   .btn--buy{font-size:19px}
 }
+
+.moneda-local{display:block;font-size:13px;font-weight:700;color:var(--muted);text-align:right;margin-top:2px}
+.preco__big .moneda-local{text-align:center;font-size:15px}

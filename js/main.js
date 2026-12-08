@@ -6,9 +6,9 @@
 
   // Checkout de Shopify por kit, manteniendo los UTMs de la URL
   var CHECKOUT = {
-    "1": "https://shops.arplussuper.com/cart/45202335465550:1",
-    "2": "https://shops.arplussuper.com/cart/45625069502542:1",
-    "3": "https://shops.arplussuper.com/cart/45625069731918:1"
+    "1": "https://tienda.arplussuper.com/cart/68922594164957:1",
+    "2": "https://tienda.arplussuper.com/cart/68922594197725:1",
+    "3": "https://tienda.arplussuper.com/cart/68922594230493:1"
   };
   var btn = document.getElementById("btn-comprar");
   function kitActual() {
@@ -48,5 +48,37 @@
       });
     }, { rootMargin: "200px 0px" });
     vids.forEach(function (v) { io.observe(v); });
+  }
+  // Precio aproximado en moneda local (tasas del propio Shopify; si algo falla, queda solo en USD)
+  var TZ = {
+    "America/Mexico_City":"MXN","America/Monterrey":"MXN","America/Merida":"MXN","America/Cancun":"MXN","America/Chihuahua":"MXN","America/Ciudad_Juarez":"MXN","America/Hermosillo":"MXN","America/Mazatlan":"MXN","America/Tijuana":"MXN","America/Matamoros":"MXN","America/Bahia_Banderas":"MXN","America/Ojinaga":"MXN",
+    "America/Bogota":"COP","America/Lima":"PEN","America/Santiago":"CLP","America/Punta_Arenas":"CLP",
+    "America/Argentina/Buenos_Aires":"ARS","America/Buenos_Aires":"ARS","America/Argentina/Cordoba":"ARS","America/Argentina/Mendoza":"ARS","America/Argentina/Salta":"ARS","America/Argentina/Tucuman":"ARS",
+    "America/Guatemala":"GTQ","America/Costa_Rica":"CRC","America/Tegucigalpa":"HNL","America/Managua":"NIO","America/Santo_Domingo":"DOP",
+    "America/Asuncion":"PYG","America/Montevideo":"UYU","America/La_Paz":"BOB","America/Caracas":"VES"
+  };
+  var moneda = null;
+  try { moneda = TZ[Intl.DateTimeFormat().resolvedOptions().timeZone] || null; } catch (e) {}
+  if (moneda) {
+    var sc = document.createElement("script");
+    sc.src = "https://tienda.arplussuper.com/services/javascripts/currencies.js";
+    sc.async = true;
+    sc.onload = function () {
+      try {
+        var r = window.Currency && Currency.rates && Currency.rates[moneda];
+        if (!r) return;
+        var fmt = new Intl.NumberFormat("es-MX", { style: "currency", currency: moneda, currencyDisplay: "narrowSymbol", maximumFractionDigits: 0 });
+        document.querySelectorAll(".kit__preco, .preco__big b").forEach(function (el) {
+          var usd = parseFloat((el.textContent.match(/[\d.]+/) || [])[0]);
+          if (!usd) return;
+          var local = Math.ceil(usd / r * 1.02);
+          var tag = document.createElement("small");
+          tag.className = "moneda-local";
+          tag.textContent = "≈ " + fmt.format(local) + " " + moneda;
+          el.appendChild(tag);
+        });
+      } catch (e) {}
+    };
+    document.head.appendChild(sc);
   }
 })();
