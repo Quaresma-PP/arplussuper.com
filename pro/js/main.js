@@ -68,14 +68,31 @@
         var r = window.Currency && Currency.rates && Currency.rates[moneda];
         if (!r) return;
         var fmt = new Intl.NumberFormat("es-MX", { style: "currency", currency: moneda, currencyDisplay: "narrowSymbol", maximumFractionDigits: 0 });
+        var loc = function (usd) { var t = fmt.format(Math.ceil(usd / r * 1.02)); if (t.indexOf(moneda) < 0) t += " " + moneda; return t; };
+        // Precios principales: US$ arriba y "≈ local" abajo
         document.querySelectorAll(".kit__preco, .preco__big b").forEach(function (el) {
           var usd = parseFloat((el.textContent.match(/[\d.]+/) || [])[0]);
           if (!usd) return;
-          var local = Math.ceil(usd / r * 1.02);
           var tag = document.createElement("small");
           tag.className = "moneda-local";
-          var txt = fmt.format(local); if (txt.indexOf(moneda) < 0) txt += " " + moneda; tag.textContent = "≈ " + txt;
+          tag.textContent = "≈ " + loc(usd);
           el.appendChild(tag);
+        });
+        // Precios en el texto y la tabla: moneda local, con el US$ entre paréntesis
+        // (el cuadro de precio y los kits quedan en US$ + "≈ local", para comparar en la misma moneda)
+        var re = /US\$ ?(\d[\d,]*(?:\.\d+)?)/g, nodes = [];
+        var tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+        while (tw.nextNode()) {
+          var n = tw.currentNode, p = n.parentNode;
+          if (!/US\$/.test(n.nodeValue) || !p || p.closest("script,style,.preco,.kit,.moneda-local")) continue;
+          nodes.push(n);
+        }
+        nodes.forEach(function (n) {
+          n.nodeValue = n.nodeValue.replace(re, function (m, v) {
+            var usd = parseFloat(v.replace(/,/g, ""));
+            if (!usd) return m;
+            return loc(usd) + " (" + m + ")";
+          });
         });
       } catch (e) {}
     };
