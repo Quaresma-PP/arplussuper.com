@@ -74,7 +74,7 @@
           var local = Math.ceil(usd / r * 1.02);
           var tag = document.createElement("small");
           tag.className = "moneda-local";
-          tag.textContent = "≈ " + fmt.format(local) + " " + moneda;
+          var txt = fmt.format(local); if (txt.indexOf(moneda) < 0) txt += " " + moneda; tag.textContent = "≈ " + txt;
           el.appendChild(tag);
         });
       } catch (e) {}
